@@ -1,0 +1,66 @@
+import os
+
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
+
+
+def generate_launch_description():
+    pkg_gazebo_ros = get_package_share_directory('gazebo_ros')
+    turtlebot3_gazebo_dir = get_package_share_directory('turtlebot3_gazebo')
+
+    world = LaunchConfiguration('world')
+    x_pose = LaunchConfiguration('x_pose')
+    y_pose = LaunchConfiguration('y_pose')
+    use_sim_time = LaunchConfiguration('use_sim_time')
+
+    gzserver = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(pkg_gazebo_ros, 'launch', 'gzserver.launch.py')
+        ),
+        launch_arguments={'world': world}.items(),
+    )
+
+    gzclient = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(pkg_gazebo_ros, 'launch', 'gzclient.launch.py')
+        ),
+    )
+
+    robot_state_publisher = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(turtlebot3_gazebo_dir, 'launch',
+                         'robot_state_publisher.launch.py')
+        ),
+        launch_arguments={'use_sim_time': use_sim_time}.items(),
+    )
+
+    spawn_turtlebot = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(turtlebot3_gazebo_dir, 'launch',
+                         'spawn_turtlebot3.launch.py')
+        ),
+        launch_arguments={
+            'x_pose': x_pose,
+            'y_pose': y_pose,
+        }.items(),
+    )
+
+    return LaunchDescription([
+        DeclareLaunchArgument(
+            'world', description='Absolute path to the SDF world file.'),
+        DeclareLaunchArgument(
+            'x_pose', default_value='0.0',
+            description='Robot X spawn position.'),
+        DeclareLaunchArgument(
+            'y_pose', default_value='0.0',
+            description='Robot Y spawn position.'),
+        DeclareLaunchArgument(
+            'use_sim_time', default_value='true'),
+        gzserver,
+        gzclient,
+        robot_state_publisher,
+        spawn_turtlebot,
+    ])

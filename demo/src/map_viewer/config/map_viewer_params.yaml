@@ -1,0 +1,9 @@
+map_viewer_node:
+  ros__parameters:
+    groq_model: "llama-3.2-11b-vision-preview"
+    status_topic: "/map_viewer_status"
+    odom_topic: "/odom"
+    image_width: 800
+    image_height: 600
+    padding: 50
+    capture_delay_sec: 10.0

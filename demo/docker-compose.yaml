@@ -1,0 +1,24 @@
+services:
+  map_viewer:
+    image: map_viewer
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: map_viewer
+    stop_signal: SIGINT
+    network_mode: host
+    privileged: true
+    stdin_open: true
+    tty: true
+    user: user
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    environment:
+      - DISPLAY
+      - QT_X11_NO_MITSHM=1
+      - ROS_DOMAIN_ID=43
+      - ROS_HOME=/workspace/.ros
+      - TURTLEBOT3_MODEL=burger
+    command: bash
